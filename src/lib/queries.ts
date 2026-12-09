@@ -222,7 +222,7 @@ export async function memberPortalData(userId: number, activeNode: string): Prom
 
   // Upgrade eligibility is based on the active account's rank snapshot.
   // Both Mother Accounts and Child Accounts can upgrade when Starter or Premium.
-  const activeRank = (data.activeAccount as AccountRow | undefined)?.rank_snapshot || user.rank;
+  const activeRank = active?.rank_snapshot || user.rank;
   const rankNorm = (activeRank || '').replace(/\s+/g, '').toLowerCase();
   const canUpgrade = rankNorm.includes('starter') || (rankNorm.includes('premium') && !rankNorm.includes('starpremium'));
   const upgradePins = canUpgrade
