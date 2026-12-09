@@ -171,7 +171,7 @@ export default function MemberPortal(props: MemberPortalProps) {
 
         {isChild && (
           <div className="mb-4 rounded-lg border border-red-800 bg-red-950/50 px-4 py-3 text-center text-[13px] font-semibold text-red-300">
-            🔒 CHILD ACCOUNT ACTIVE: This node is exclusively for network pairing and encashment. Direct referrals, product purchases, and profile management are handled by your Mother Account. Child Accounts cannot upgrade; please use the Mother Account.
+            🔒 CHILD ACCOUNT ACTIVE: This node is exclusively for network pairing and encashment. Direct referrals, product purchases, and profile management are handled by your Mother Account. You can upgrade this node's rank below.
           </div>
         )}
 
@@ -1310,12 +1310,12 @@ function ProfileTab(props: MemberPortalProps & { post: PostFn; busy: boolean }) 
             <div className="flex justify-between"><span className="text-zinc-500">Name</span><strong>{user.first_name} {user.last_name}</strong></div>
             <div className="flex justify-between"><span className="text-zinc-500">Current Rank</span><strong className="text-gold">{user.rank}</strong></div>
           </div>
-          <p className="mt-3 text-[12px] text-zinc-500">Profile details and other settings for this node are managed through your Mother Account. Child Accounts cannot upgrade.</p>
+          <p className="mt-3 text-[12px] text-zinc-500">Profile details and other settings for this node are managed through your Mother Account.</p>
         </div>
         {upgradeCard ?? (
           <div className="card">
             <h3 className="text-[15px] font-bold text-amber-500">⬆️ Upgrade Account</h3>
-            <p className="mt-1 text-[12px] text-zinc-500">No upgrade is currently available for this Child Account.</p>
+            <p className="mt-1 text-[12px] text-zinc-500">No upgrade is currently available for this account.</p>
           </div>
         )}
       </div>

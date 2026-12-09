@@ -195,8 +195,6 @@ export async function POST(req: Request) {
 
     /* ---------------- upgrade account ---------------- */
     if (action === 'upgrade') {
-      // PHP rule: a Child Account cannot self-upgrade.
-      if (loggedInAsChild) return fail('Child Accounts cannot upgrade. Please log in to the Mother Account.');
       const pin = await one<PinRow>(
         `SELECT * FROM pins WHERE id=$1 AND purchaser_id=$2 AND status='unused' AND is_product=0`,
         [Number(b.pin_id), user.id],

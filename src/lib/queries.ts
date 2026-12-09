@@ -220,9 +220,11 @@ export async function memberPortalData(userId: number, activeNode: string): Prom
     [userId],
   );
 
-  const rankNorm = (user.rank || '').replace(/\s+/g, '').toLowerCase();
-  // The PHP upgrade action is unavailable to a Child Account login.
-  const canUpgrade = !isChildLogin && (rankNorm.includes('starter') || (rankNorm.includes('premium') && !rankNorm.includes('starpremium')));
+  // Upgrade eligibility is based on the active account's rank snapshot.
+  // Both Mother Accounts and Child Accounts can upgrade when Starter or Premium.
+  const activeRank = (data.activeAccount as AccountRow | undefined)?.rank_snapshot || user.rank;
+  const rankNorm = (activeRank || '').replace(/\s+/g, '').toLowerCase();
+  const canUpgrade = rankNorm.includes('starter') || (rankNorm.includes('premium') && !rankNorm.includes('starpremium'));
   const upgradePins = canUpgrade
     ? rankNorm.includes('starter')
       ? await q<PinRow>(
