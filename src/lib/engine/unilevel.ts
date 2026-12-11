@@ -172,9 +172,10 @@ async function processUnilevelCommissionLocked(
     const uid = Number(event.sponsorId);
     if (!uid || (targetRecipient && uid !== targetRecipient) || event.sponsorHeld || !String(event.sponsorRank).replace(/\s+/g,'').toLowerCase().includes('premium')) return 0;
     const recipient = await userById(uid);
-    if (!recipient || isAccountOnHold(recipient) || !(await isActiveUnilevel(uid)) || event.productRate <= 0) return 0;
-    return creditTracked(sourcePinId, uid, event.productRate, event.hold,
-      `Product Comm (Direct Starter Repeat Order | Qty: 1)` + (event.hold ? ' - Floating (LP)' : ''), when);
+    if (!recipient || isAccountOnHold(recipient) || event.productRate <= 0) return 0;
+    const hold = event.hold || !(await isActiveUnilevel(uid));
+    return creditTracked(sourcePinId, uid, event.productRate, hold,
+      `Product Comm (Direct Starter Repeat Order | Qty: 1)` + (hold ? ' - Floating (LP)' : ''), when);
   }
   // Compute the currently proposed allocation without mutating it. Later
   // qualification can move an already paid upline to a different compressed
@@ -186,7 +187,7 @@ async function processUnilevelCommissionLocked(
     const uid = Number(up.userId);
     if (!uid || up.held || isStarterRank(up.rank)) continue;
     const recipient = await userById(uid);
-    if (!recipient || isAccountOnHold(recipient) || !(await isActiveUnilevel(uid))) continue;
+    if (!recipient || isAccountOnHold(recipient)) continue;
     const tier = eligible.length + 1;
     eligible.push({uid, tier, structuralLevel: up.level, rate: Number(event.rates[tier-1] || 0)});
   }
@@ -216,8 +217,9 @@ async function processUnilevelCommissionLocked(
         ON CONFLICT(pin_id,beneficiary_id) DO NOTHING`, [sourcePinId,item.uid]);
       continue;
     }
-    paid += await creditTracked(sourcePinId, item.uid, item.rate, event.hold,
-      `Unilevel Comm (Compressed Level ${item.tier} | Structural Level ${item.structuralLevel} | Qty: 1)` + (event.hold ? ' - Floating (LP)' : ''), when);
+    const hold = event.hold || !(await isActiveUnilevel(item.uid));
+    paid += await creditTracked(sourcePinId, item.uid, item.rate, hold,
+      `Unilevel Comm (Compressed Level ${item.tier} | Structural Level ${item.structuralLevel} | Qty: 1)` + (hold ? ' - Floating (LP)' : ''), when);
     existingUsers.add(item.uid); existingTiers.add(item.tier);
   }
   return paid;
